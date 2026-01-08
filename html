@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelarin - Cara Simpel Nugas</title>
+    <!-- Memuat TailwindCSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Memuat Font Inter (Gaya minimalis setara Arial/Helvetica) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Menggunakan font Inter sebagai default (Gaya minimalis setara Arial/Helvetica) */
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Menghilangkan panah default pada accordion FAQ */
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+        
+        /* -- STYLE UNTUK CHATBOT -- */
+        .chat-bubble {
+            max-width: 80%;
+            padding: 0.75rem 1.25rem;
+            border-radius: 1.25rem;
+            word-wrap: break-word;
+        }
+        .chat-bubble.user {
+            background-color: #111827; /* bg-gray-900 */
+            color: white;
+            border-bottom-right-radius: 0.25rem;
+            align-self: flex-end;
+        }
+        .chat-bubble.bot {
+            background-color: #e5e7eb; /* bg-gray-200 */
+            color: #1f2937; /* text-gray-800 */
+            border-bottom-left-radius: 0.25rem;
+            align-self: flex-start;
+        }
+        .chat-bubble.loading {
+            align-self: flex-start;
+        }
+        /* Animasi loading dots */
+        .loading-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #9ca3af; /* bg-gray-400 */
+            border-radius: 50%;
+            animation: bounce 1.4s infinite both;
+        }
+        .loading-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .loading-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes bounce {
+            0%, 80%, 100% {
+                transform: scale(0);
+            } 40% {
+                transform: scale(1.0);
+            }
+        }
+        /* Style untuk Floating Chat Container */
+        #floating-chat-container {
+            transition: all 0.3s ease-in-out;
+        }
+        #floating-chat-container.visible {
+            transform: translate-y-0;
+            opacity: 1;
+            visibility: visible;
+        }
+        #floating-chat-container.invisible {
+            transform: translate-y-full;
+            opacity: 0;
+            visibility: hidden;
+        }
+        /* Style untuk Loading Tool */
+        .tool-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background-color: #f3f4f6;
+            border-radius: 0.5rem;
+            color: #4b5563;
+        }
+        .tool-loading .loading-dot {
+            background-color: #6b7280;
+        }
+    </style>
+</head>
+<body class="bg-white text-black overflow-x-hidden">
+
+    <!-- Wrapper Utama -->
+    <div class="flex flex-col min-h-screen">
+
+        <!-- 1. Navbar -->
+        <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-gray-200">
+            <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-20">
+                    <!-- Logo -->
+                    <div class="flex-shrink-0">
+                        <a href="#" id="logo-home-button" class="text-2xl font-bold tracking-tighter cursor-pointer">
+                            Kelarin<sup class="text-xs font-normal">&reg;</sup>
+                        </a>
+                    </div>
+                    
+                    <!-- Menu Desktop -->
+                    <div class="hidden md:flex md:items-center md:space-x-8">
+                        <a href="#fitur" class="text-gray-500 hover:text-black transition-colors duration-200">Fitur</a>
+                        <a href="#harga" class="text-gray-500 hover:text-black transition-colors duration-200">Harga</a>
+                        <a href="#faq" class="text-gray-500 hover:text-black transition-colors duration-200">FAQ</a>
+                    </div>
+                    
+                    <!-- Tombol Kanan Atas (Desktop) -->
+                    <div class="hidden md:flex items-center space-x-4">
+                        <!-- Tombol Floating Chat BARU -->
+                        <button id="toggle-floating-chat" class="p-2 rounded-full text-black hover:bg-gray-100 transition-colors duration-200">
+                            <!-- Icon Message -->
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.939L3 21l1.652-3.714A9.863 9.863 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                        </button>
+                        <!-- Tombol CTA Utama -->
+                        <button data-target="tool-resume" class="tool-trigger px-5 py-2.5 text-sm font-semibold rounded-full border border-black text-black hover:bg-black hover:text-white transition-all duration-200">
+                            Mulai Buat Tugas
+                        </button>
+                    </div>
+                    
+                    <!-- Tombol Menu Mobile -->
+                    <div class="md:hidden flex items-center space-x-2">
+                        <!-- Tombol Floating Chat Mobile -->
+                        <button id="toggle-floating-chat-mobile" class="p-2 rounded-full text-gray-400 hover:text-black hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-black">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.939L3 21l1.652-3.714A9.863 9.863 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                        </button>
+
+                        <button id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-black hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-black">
+                            <span class="sr-only">Buka menu</span>
+                            <!-- Icon Hamburger -->
+                            <svg id="icon-open" class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                            </svg>
+                            <!-- Icon Close -->
+                            <svg id="icon-close" class="hidden h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+            
+            <!-- Menu Mobile (Overlay) -->
+            <div id="mobile-menu" class="hidden md:hidden absolute top-20 left-0 w-full bg-white shadow-lg border-t border-gray-200">
+                <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                    <a href="#fitur" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-black hover:bg-gray-50">Fitur</a>
+                    <a href="#harga" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-black hover:bg-gray-50">Harga</a>
+                    <a href="#faq" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-black hover:bg-gray-50">FAQ</a>
+                </div>
+                <div class="p-4 border-t border-gray-100">
+                    <button data-target="tool-resume" class="tool-trigger w-full block text-center px-5 py-3 text-base font-semibold rounded-full border border-black text-black hover:bg-black hover:text-white transition-all duration-200">
+                        Mulai Buat Tugas
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Konten Utama -->
+        <main class="flex-grow">
+            
+            <!-- Div ini akan membungkus konten utama agar bisa disembunyikan -->
+            <div id="main-content">
+
+                <!-- 2. Hero Section -->
+                <section class="py-24 sm:py-32 lg:py-40 text-center">
+                    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Logo kecil di tengah -->
+                    <div class="flex justify-center mb-8">
+                        <div class="w-14 h-14 bg-black rounded-full flex items-center justify-center">
+                            <!-- Placeholder Logo Icon -->
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M12 21v-1m0-16a9 9 0 110 18 9 9 0 010-18z"></path></svg>
+                        </div>
+                    </div>
+                    
+                    <!-- Headline (Menggunakan Inter default, font-extrabold) -->
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tighter leading-tight mb-6">
+                        Kelarin Tugas Kamu!
+                    </h1>
+                    
+                    <!-- Subtagline (Menggunakan Inter default) -->
+                    <p class="text-xl sm:text-2xl text-gray-500 mb-12">
+                        cara simpel nugas
+                    </p>
+                    
+                    <!-- Tombol CTA -->
+                    <div class="flex flex-col sm:flex-row justify-center gap-4">
+                        <button data-target="tool-artikel" class="tool-trigger px-8 py-4 text-lg font-semibold rounded-full bg-black text-white hover:bg-gray-800 transition-all duration-200 transform hover:scale-105">
+                            Generate dengan AI
+                        </button>
+                        <button data-target="tool-resume" class="tool-trigger px-8 py-4 text-lg font-semibold rounded-full border border-black text-black hover:bg-gray-100 transition-all duration-200 transform hover:scale-105">
+                            Mulai Buat Tugas
+                        </button>
+                    </div>
+                </div>
+                </section>
+                
+                <!-- 3. 3 Fitur Utama (Feature Section) -->
+            <section id="fitur" class="py-24 sm:py-32 bg-zinc-50 border-t border-b border-gray-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Mengubah grid menjadi 4 kolom di layar besar, hanya menampilkan 3 tool utama (BMC, Artikel, Resume) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        
+                        <!-- Card 1: KelarinResume -->
+                        <div class="bg-white p-8 sm:p-10 rounded-xl border border-gray-200 shadow-sm transition-all duration-300 hover:shadow-lg flex flex-col">
+                            <div class="w-12 h-12 bg-black text-white rounded-lg flex items-center justify-center mb-6">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            </div>
+                            <h3 class="text-2xl font-bold tracking-tight mb-4">KelarinResume</h3>
+                            <ul class="space-y-2 text-gray-600 mb-8 flex-grow">
+                                <li class="flex items-start"><span class="mr-2 mt-1.5 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-black"></span>Upload materi/link/PDF/buku</li>
+                                <li class="flex items-start"><span class="mr-2 mt-1.5 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-black"></span>Kelarin merangkum & membuat cover</li>
+                                <li class="flex items-start"><span class="mr-2 mt-1.5 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-black"></span>Preview gratis</li>
+                                <li class="flex items-start"><span class="mr-2 mt-1.5 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-black"></span>Versi lengkap dikirim via email</li>
+                            </ul>
+                            <button data-target="tool-resume" class="tool-trigger inline-block px-6 py-3 font-semibold rounded-full border border-gray-300 text-black hover:bg-gray-100 transition-all duration-200">
+                                Mulai KelarinResume
+                            </button>
+                        </div>
+                        
+                        <!-- Card 2: KelarinArtikel -->
+                        <div class="bg-white p-8 sm:p-10 rounded-xl border border-gray-200 shadow-sm transition-all duration-300 hover:shadow-lg flex flex-col">
+                            <div class="w-12 h-12 bg-black text-white rounded-lg flex items-center justify-center mb-6">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            </div>
+                            <h3 class="text-2xl font-bold tracking-tight mb-4">KelarinArtikel</h3>
+                            <ul class="space-y-2 text-gray-600 mb-8 flex-grow">
+                                <li class="flex items-start"><span class="mr-2 mt-1.5 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-black"></span>Isi judul & referensi</li>
+                                <li class="flex items-start"><span class="mr-2 mt-1.5 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-black"></span>Kelarin membuat makalah/artikel</li>
+                                <li class="flex items-start"><span class="mr-2 mt-1.5 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-black"></span>Bebas plagiarisme, rapi, sesuai EYD</li>
+                            </ul>
+                            <button data-target="tool-artikel" class="tool-trigger inline-block px-6 py-3 font-semibold rounded-full border border-gray-300 text-black hover:bg-gray-100 transition-all duration-200">
+                                Mulai KelarinArtikel
+                            </button>
+                        </div>
+                        
+                        <!-- Card 3: KelarinBMC -->
+                        <div class="bg-white p-8 sm:p-10 rounded-xl border border-gray-200 shadow-sm transition-all duration-300 hover:shadow-lg flex flex-col">
+                            <div class="w-12 h-12 bg-black text-white rounded-lg flex items-center justify-center mb-6">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            </div>
+                            <h3 class="text-2xl font-bold tracking-tight mb-4">KelarinBMC</h3>
+                            <ul class="space-y-2 text-gray-600 mb-8 flex-grow">
+                                <li class="flex items-start"><span class="mr-2 mt-1.5 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-black"></span>Masukkan ide bisnis</li>
+                                <li class="flex items-start"><span class="mr-2 mt-1.5 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-black"></span>Kelarin membuat Business Model Canvas otomatis</li>
+                            </ul>
+                            <button data-target="tool-bmc" class="tool-trigger inline-block px-6 py-3 font-semibold rounded-full border border-gray-300 text-black hover:bg-gray-100 transition-all duration-200">
+                                Mulai KelarinBMC
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 4. Workflow Section -->
+            <section class="py-24 sm:py-32 bg-zinc-50 border-t border-b border-gray-200">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16">
+                        <h2 class="text-4xl sm:text-5xl font-bold tracking-tighter mb-4">
+                            Cara Kerja Kelarin
+                        </h2>
+                        <p class="text-xl text-gray-500">
+                            Hanya butuh beberapa langkah mudah.
+                        </p>
+                    </div>
+                    
+                    <div class="max-w-md mx-auto space-y-8">
+                        <!-- Step 1 -->
+                        <div class="flex items-center gap-6">
+                            <div class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-black flex items-center justify-center font-bold text-lg">1</div>
+                            <p class="text-xl font-medium">Pilih fitur (Resume, Artikel, atau BMC)</p>
+                        </div>
+                        <!-- Step 2 -->
+                        <div class="flex items-center gap-6">
+                            <div class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-black flex items-center justify-center font-bold text-lg">2</div>
+                            <p class="text-xl font-medium">Upload bahan / isi ide</p>
+                        </div>
+                        <!-- Step 3 -->
+                        <div class="flex items-center gap-6">
+                            <div class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-black flex items-center justify-center font-bold text-lg">3</div>
+                            <p class="text-xl font-medium">Kelarin memproses dengan AI</p>
+                        </div>
+                        <!-- Step 4 -->
+                        <div class="flex items-center gap-6">
+                            <div class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-black flex items-center justify-center font-bold text-lg">4</div>
+                            <p class="text-xl font-medium">Lihat preview gratis</p>
+                        </div>
+                        <!-- Step 5 -->
+                        <div class="flex items-center gap-6">
+                            <div class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-black flex items-center justify-center font-bold text-lg">5</div>
+                            <p class="text-xl font-medium">Bayar untuk versi lengkap</p>
+                        </div>
+                        <!-- Step 6 -->
+                        <div class="flex items-center gap-6">
+                            <div class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-black flex items-center justify-center font-bold text-lg">6</div>
+                            <p class="text-xl font-medium">File dikirim otomatis ke email</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 5. Section Harga (Pricing) -->
+            <section id="harga" class="py-24 sm:py-32">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16">
+                        <h2 class="text-4xl sm:text-5xl font-bold tracking-tighter">
+                            Harga
+                        </h2>
+                        <p class="text-xl text-gray-500 mt-4 max-w-2xl mx-auto">
+                            Coba gratis atau upgrade fleksibel. Bayar sesuai kebutuhan, tanpa langganan terikat.
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        
+                        <!-- Card 1: Sekali Pakai -->
+                        <div class="bg-white p-8 rounded-xl border border-gray-200 shadow-sm flex flex-col transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                            <h3 class="text-xl font-semibold mb-2">Sekali Pakai</h3>
+                            <p class="text-4xl font-extrabold mb-6">Rp9.000</p>
+                            <ul class="space-y-2 text-gray-600 mb-8 flex-grow">
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-black flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Bayar per tugas
+                                </li>
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-black flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Export file lengkap
+                                </li>
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-black flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Akses email otomatis
+                                </li>
+                            </ul>
+                            <a href="#" class="w-full text-center px-6 py-3 font-semibold rounded-full border border-black text-black hover:bg-gray-100 transition-all duration-200">
+                                Coba Gratis
+                            </a>
+                        </div>
+                        
+                        <!-- Card 2: Lite -->
+                        <div class="bg-white p-8 rounded-xl border-2 border-black shadow-lg flex flex-col transform scale-105">
+                            <h3 class="text-xl font-semibold mb-2">Lite</h3>
+                            <p class="text-4xl font-extrabold mb-6">Rp37.000</p>
+                            <ul class="space-y-2 text-gray-600 mb-8 flex-grow">
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-black flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Unlimited tugas
+                                </li>
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-black flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Paket 1 bulan
+                                </li>
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-black flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Support prioritas
+                                </li>
+                            </ul>
+                            <a href="#" class="w-full text-center px-6 py-3 font-semibold rounded-full bg-black text-white hover:bg-gray-800 transition-all duration-200">
+                                Mulai Lite
+                            </a>
+                        </div>
+                        
+                        <!-- Card 3: Pro (3 Bln) -->
+                        <div class="bg-white p-8 rounded-xl border border-gray-200 shadow-sm flex flex-col transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                            <h3 class="text-xl font-semibold mb-2">Pro</h3>
+                            <p class="text-4xl font-extrabold mb-6">Rp99.000</p>
+                            <ul class="space-y-2 text-gray-600 mb-8 flex-grow">
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-black flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Unlimited tugas
+                                </li>
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-black flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Paket 3 bulan
+                                </li>
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-black flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Support prioritas
+                                </li>
+                            </ul>
+                            <a href="#" class="w-full text-center px-6 py-3 font-semibold rounded-full border border-black text-black hover:bg-gray-100 transition-all duration-200">
+                                Upgrade Pro
+                            </a>
+                        </div>
+                        
+                        <!-- Card 4: Pro (6 Bln) -->
+                        <div class="bg-white p-8 rounded-xl border border-gray-200 shadow-sm flex flex-col transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                            <h3 class="text-xl font-semibold mb-2">Pro</h3>
+                            <p class="text-4xl font-extrabold mb-6">Rp190.000</p>
+                            <ul class="space-y-2 text-gray-600 mb-8 flex-grow">
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-black flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Unlimited tugas
+                                </li>
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-black flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Paket 6 bulan
+                                </li>
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-black flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Support prioritas
+                                </li>
+                            </ul>
+                            <a href="#" class="w-full text-center px-6 py-3 font-semibold rounded-full border border-black text-black hover:bg-gray-100 transition-all duration-200">
+                                Upgrade Pro
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 6. Testimoni Section -->
+            <section class="py-24 sm:py-32 bg-zinc-50 border-t border-b border-gray-200">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <p class="text-2xl sm:text-3xl lg:text-4xl font-medium italic leading-relaxed sm:leading-relaxed lg:leading-relaxed">
+                        “Kelarin sukses bantu saya lulus semester ini tanpa stres deadline menumpuk.”
+                    </p>
+                    <p class="mt-8 text-lg text-gray-500">
+                        — Roki, Mahasiswa
+                    </p>
+                </div>
+            </section>
+            
+            <!-- 7. FAQ Section -->
+            <section id="faq" class="py-24 sm:py-32">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-4xl sm:text-5xl font-bold tracking-tighter text-center mb-16">
+                        FAQ
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <!-- FAQ 1 -->
+                        <details class="bg-white border border-gray-200 rounded-xl p-6 group transition-all duration-300 hover:border-black" open>
+                            <summary class="flex justify-between items-center font-semibold text-lg cursor-pointer">
+                                <span>Apakah Kelarin aman digunakan?</span>
+                                <svg class="w-5 h-5 text-gray-500 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </summary>
+                            <div class="mt-4 text-gray-600">
+                                Tentu saja. Kami sangat menjaga privasi data Anda. Semua file yang Anda upload akan dihapus dari server kami dalam 24 jam setelah tugas selesai diproses.
+                            </div>
+                        </details>
+                        
+                        <!-- FAQ 2 -->
+                        <details class="bg-white border border-gray-200 rounded-xl p-6 group transition-all duration-300 hover:border-black">
+                            <summary class="flex justify-between items-center font-semibold text-lg cursor-pointer">
+                                <span>Apakah hasilnya bebas plagiarisme?</span>
+                                <svg class="w-5 h-5 text-gray-500 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </summary>
+                            <div class="mt-4 text-gray-600">
+                                Ya, untuk fitur KelarinArtikel, AI kami dilatih untuk menulis ulang dan menyusun kalimat baru berdasarkan referensi yang ada, bukan hanya menyalin. Kami juga menyarankan Anda untuk tetap melakukan pengecekan ulang.
+                            </div>
+                        </details>
+                        
+                        <!-- FAQ 3 -->
+                        <details class="bg-white border border-gray-200 rounded-xl p-6 group transition-all duration-300 hover:border-black">
+                            <summary class="flex justify-between items-center font-semibold text-lg cursor-pointer">
+                                <span>Bagaimana cara melakukan pembayaran?</span>
+                                <svg class="w-5 h-5 text-gray-500 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </summary>
+                            <div class="mt-4 text-gray-600">
+                                Kami mendukung semua metode pembayaran populer, termasuk transfer bank, e-wallet (OVO, GoPay, Dana), dan QRIS.
+                            </div>
+                        </details>
+                        
+                        <!-- FAQ 4 -->
+                        <details class="bg-white border border-gray-200 rounded-xl p-6 group transition-all duration-300 hover:border-black">
+                            <summary class="flex justify-between items-center font-semibold text-lg cursor-pointer">
+                                <span>Apakah saya bisa meminta revisi?</span>
+                                <svg class="w-5 h-5 text-gray-500 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </summary>
+                            <div class="mt-4 text-gray-600">
+                                Saat ini, kami tidak mendukung revisi langsung. Namun, Anda dapat meng-generate ulang dengan instruksi yang lebih spesifik. Preview gratis kami sediakan agar Anda bisa puas sebelum membayar.
+                            </div>
+                        </details>
+                        
+                        <!-- FAQ 5 -->
+                        <details class="bg-white border border-gray-200 rounded-xl p-6 group transition-all duration-300 hover:border-black">
+                            <summary class="flex justify-between items-center font-semibold text-lg cursor-pointer">
+                                <span>Format file apa yang didukung?</span>
+                                <svg class="w-5 h-5 text-gray-500 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </summary>
+                            <div class="mt-4 text-gray-600">
+                                Untuk KelarinResume, kami mendukung .pdf, .docx, .txt, dan link web. Hasil akhir akan dikirim dalam format .pdf dan .docx.
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. Footer -->
+            <footer class="py-16 border-t border-gray-200 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex flex-col md:flex-row justify-between items-center gap-8">
+                        <!-- Logo dan Copyright -->
+                        <div class="text-center md:text-left">
+                            <p class="text-gray-500 text-lg">
+                                <strong>Kelarin<sup class="text-xs font-normal">&reg;</sup></strong> — cara simpel nugas
+                            </p>
+                            <p class="text-sm text-gray-400 mt-2">
+                                &copy; 2025 Kelarin. All rights reserved.
+                            </p>
+                        </div>
+                        
+                        <!-- Info Kontak dan Sosial Media -->
+                        <div class="flex flex-col items-center md:items-end gap-4">
+                            <p class="font-semibold">Hubungi Kami</p>
+                            <div class="flex items-center gap-4">
+                                <!-- WhatsApp -->
+                                <a href="https://wa.me/6281290100641" target="_blank" class="flex items-center gap-2 text-gray-600 hover:text-black transition-colors">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.04 2C6.58 2 2.13 6.44 2.13 11.9c0 1.74.46 3.42 1.32 4.88L2 22l5.3-1.4c1.4.77 2.94 1.18 4.57 1.18h.13c5.46 0 9.9-4.44 9.9-9.9c0-5.45-4.44-9.88-9.9-9.88zM17.2 15.3c-.22-.12-.8-.4-1.04-.52c-.24-.1-.42-.15-.6-.15c-.18 0-.36.1-.5.3c-.15.22-.53.6-1.1.6s-.57-.2-.67-.32c-1.13-.56-2.02-1.2-2.8-2.02c-.56-.56-1.04-1.18-1.5-1.9c-.12-.2-.1-.36 0-.5c.1-.12.2-.3.3-.4c.1-.1.15-.2.2-.3c.07-.1.04-.2 0-.3C10 8.4 9.1 6.3 8.8 5.7c-.2-.6-.4-.5-.5-.5h-.5c-.2 0-.4.1-.6.3c-.2.2-.7.6-.7 1.5c0 .8.7 1.7.8 1.8c.1.1 1.2 1.8 3 3.6c.4.4.8.6 1.1.8c.3.2.6.3.8.4c.2.1.4.04.6-.04c.2-.1.8-.4 1-1c.1-.3.1-.6.1-.6s-.1-.1-.2-.2z"></path></svg>
+                                    <span class="text-sm hidden sm:block">0812-9010-0641</span>
+                                </a>
+                                <!-- Instagram -->
+                                <a href="https://instagram.com/kelarin" target="_blank" class="text-gray-600 hover:text-black transition-colors">
+                                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.148 3.227-1.664 4.771-4.919 4.919-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-3.26-.149-4.771-1.699-4.919-4.92C2.175 15.584 2.163 15.204 2.163 12s.012-3.584.07-4.85c.149-3.227 1.664-4.771 4.919 4.919C8.416 2.175 8.796 2.163 12 2.163zm0 1.44c-3.116 0-3.473.012-4.69.068-2.877.13-3.951 1.2-4.088 4.088-.056 1.217-.068 1.574-.068 4.69s.012 3.473.068 4.69c.137 2.886 1.21 3.951 4.088 4.088 1.217.056 1.574.068 4.69.068s3.473-.012 4.69-.068c2.886-.137 3.951-1.2 4.088-4.088.056-1.217.068-1.574.068-4.69s-.012-3.473-.068-4.69c-.137-2.886-1.21-3.951-4.088-4.088-1.217-.056-1.574-.068-4.69-.068zM12 6.865c-2.839 0-5.135 2.296-5.135 5.135s2.296 5.135 5.135 5.135 5.135-2.296 5.135-5.135S14.839 6.865 12 6.865zm0 8.56c-1.89 0-3.425-1.535-3.425-3.425s1.535-3.425 3.425-3.425 3.425 1.535 3.425 3.425-1.535 3.425-3.425 3.425zM16.804 6.11a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z"></path></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+
+            </div> <!-- Penutup #main-content -->
+
+            <!-- Div ini untuk "Tool View" yang akan muncul, awalnya tersembunyi -->
+            <div id="tool-view" class="hidden">
+                <section class="py-24 sm:py-32">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        
+                        <!-- Tombol Kembali -->
+                        <div class="mb-12">
+                            <button id="back-to-main" class="px-5 py-2.5 text-sm font-semibold rounded-full border border-black text-black hover:bg-black hover:text-white transition-all duration-200">
+                                &larr; Kembali ke Utama
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-24 sm:space-y-32">
+    
+                            <!-- Tool 1: KelarinResume (Panel) -->
+                            <div id="tool-resume" class="hidden tool-panel grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                                <!-- Input -->
+                                <div class="space-y-6">
+                                    <h2 class="text-4xl font-bold tracking-tighter">KelarinResume</h2>
+                                    <p class="text-lg text-gray-500">Upload materi, buku, atau tempel link. Biar AI kami yang buatkan rangkuman lengkapnya untuk Anda.</p>
+                                    <div class="space-y-4">
+                                        <label for="resume-upload" class="block w-full cursor-pointer border-2 border-dashed border-gray-300 rounded-xl p-12 text-center hover:border-black transition-colors">
+                                            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-4-4V7a4 4 0 014-4h.5A3.5 3.5 0 0111 7.04M7 16h10M7 16v4M17 16v4m0 0a4 4 0 004-4V7a4 4 0 00-4-4h-.5A3.5 3.5 0 0013 7.04m4 8.96h-4M13 16h.01M11 10.04M13 10.04M11 13.04M13 13.04"></path></svg>
+                                            <span class="mt-2 block text-sm font-semibold text-gray-600">Upload file (PDF/doc)</span>
+                                            <input id="resume-upload" name="resume-upload" type="file" class="sr-only">
+                                        </label>
+                                        <input type="text" id="resume-link" placeholder="Atau tempel link referensi..." class="w-full text-lg p-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-black focus:border-black outline-none transition-all">
+                                        <textarea id="resume-instructions" rows="3" placeholder="Instruksi tambahan (opsional)..." class="w-full text-lg p-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-black focus:border-black outline-none transition-all"></textarea>
+                                        <!-- INPUT EMAIL -->
+                                        <input type="email" id="resume-email" placeholder="Input email kamu..." class="w-full text-lg p-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-black focus:border-black outline-none transition-all" required>
+                                        <button class="w-full px-8 py-4 text-lg font-semibold rounded-full bg-black text-white hover:bg-gray-800 transition-all duration-200">
+                                            Generate Ringkasan
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- Preview (Disembunyikan) -->
+                                <div id="resume-preview-output" class="bg-zinc-50 border border-gray-200 rounded-xl h-96 lg:h-[550px] flex items-center justify-center p-8">
+                                    <div class="text-center">
+                                        <p class="text-gray-400 font-medium">Preview Ringkasan Akan Muncul Di Sini</p>
+                                        <p class="text-gray-400 text-sm">Upload bahan untuk melihat preview gratis.</p>
+                                    </div>
+                                </div>
+                            </div>
+    
+                            <!-- Tool 2: KelarinArtikel (Panel) -->
+                            <div id="tool-artikel" class="hidden tool-panel grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                                <!-- Input -->
+                                <div class="space-y-6">
+                                    <h2 class="text-4xl font-bold tracking-tighter">KelarinArtikel</h2>
+                                    <p class="text-lg text-gray-500">Dari judul dan referensi, AI akan menyusun artikel akademik atau makalah yang rapi, bebas plagiarisme, dan sesuai EYD.</p>
+                                    <div class="space-y-4">
+                                        <input type="text" id="artikel-title" placeholder="Masukkan judul artikel..." class="w-full text-lg p-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-black focus:border-black outline-none transition-all">
+                                        <input type="text" id="artikel-reference" placeholder="Tempel link referensi (jurnal, web, dll)..." class="w-full text-lg p-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-black focus:border-black outline-none transition-all">
+                                        <textarea id="artikel-instructions" rows="3" placeholder="Instruksi tambahan (misal: jumlah halaman, gaya sitasi)..." class="w-full text-lg p-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-black focus:border-black outline-none transition-all"></textarea>
+                                        
+                                        <!-- RESEARCH OBJECTIVE -->
+                                        <div>
+                                            <label for="research-objective" class="block text-sm font-medium text-gray-700 mb-1">Tujuan Riset (Research Objective)</label>
+                                            <select id="research-objective" name="research-objective" class="w-full text-lg p-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-black focus:border-black outline-none transition-all bg-white text-gray-500">
+                                                <option disabled selected value="">Pilih tipe riset...</option>
+                                                <option value="Political Research">Political Research</option>
+                                                <option value="Policy Research">Policy Research</option>
+                                                <option value="Market Research">Market Research</option>
+                                                <option value="Academic Research">Academic Research</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <!-- GEMINI FEATURE: Outline Generator -->
+                                        <button id="generate-outline-button" class="w-full px-8 py-4 text-lg font-semibold rounded-full bg-indigo-600 text-white hover:bg-indigo-700 transition-all duration-200">
+                                            ✨ Buat Kerangka Otomatis
+                                        </button>
+
+                                        <!-- INPUT EMAIL -->
+                                        <input type="email" id="artikel-email" placeholder="Input email kamu..." class="w-full text-lg p-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-black focus:border-black outline-none transition-all" required>
+                                        <button id="generate-artikel-button" class="w-full px-8 py-4 text-lg font-semibold rounded-full bg-black text-white hover:bg-gray-800 transition-all duration-200">
+                                            Buat Artikel Akademik
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- Preview (Disembunyikan) -->
+                                <div class="space-y-4">
+                                    <div id="artikel-outline-output" class="bg-white border border-gray-200 rounded-xl min-h-48 p-4 text-gray-700 whitespace-pre-wrap">
+                                        <!-- Output Kerangka akan muncul di sini -->
+                                        <p class="text-gray-400 font-medium text-center">Kerangka Artikel akan muncul di sini setelah Anda mengklik tombol "✨ Buat Kerangka Otomatis".</p>
+                                    </div>
+
+                                    <div id="artikel-preview-output" class="bg-zinc-50 border border-gray-200 rounded-xl h-96 lg:h-[450px] flex items-center justify-center p-8 lg:order-first">
+                                        <div class="text-center">
+                                            <p class="text-gray-400 font-medium">Preview Artikel Akan Muncul Di Sini</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+    
+                            <!-- Tool 3: KelarinBMC (Panel) -->
+                            <div id="tool-bmc" class="hidden tool-panel grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                                <!-- Input -->
+                                <div class="space-y-6">
+                                    <h2 class="text-4xl font-bold tracking-tighter">KelarinBMC</h2>
+                                    <p class="text-lg text-gray-500">Tuangkan ide bisnis Anda, dan biarkan AI menyusun *Business Model Canvas* (BMC) secara otomatis dan mendalam.</p>
+                                    <div class="space-y-4">
+                                        <input type="text" id="bmc-business-name" placeholder="Nama ide bisnis Anda..." class="w-full text-lg p-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-black focus:border-black outline-none transition-all">
+                                        <textarea id="bmc-description" rows="3" placeholder="Deskripsi singkat ide Anda..." class="w-full text-lg p-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-black focus:border-black outline-none transition-all"></textarea>
+                                        <textarea id="bmc-instructions" rows="3" placeholder="Instruksi tambahan (fokus, target market, dll)..." class="w-full text-lg p-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-black focus:border-black outline-none transition-all"></textarea>
+                                        
+                                        <!-- REFERENSI -->
+                                        <input type="text" id="bmc-reference" placeholder="Referensi (opsional)..." class="w-full text-lg p-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-black focus:border-black outline-none transition-all">
+
+                                        <!-- GEMINI FEATURE: Market & SWOT Analysis -->
+                                        <button id="generate-swot-button" class="w-full px-8 py-4 text-lg font-semibold rounded-full bg-green-600 text-white hover:bg-green-700 transition-all duration-200">
+                                            ✨ Analisis Pasar & SWOT
+                                        </button>
+
+                                        <!-- INPUT EMAIL -->
+                                        <input type="email" id="bmc-email" placeholder="Input email kamu..." class="w-full text-lg p-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-black focus:border-black outline-none transition-all" required>
+                                        <button id="generate-bmc-button" class="w-full px-8 py-4 text-lg font-semibold rounded-full bg-black text-white hover:bg-gray-800 transition-all duration-200">
+                                            Generate BMC
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- Preview (BMC Grid) (Disembunyikan) -->
+                                <div class="space-y-4">
+                                    <div id="bmc-swot-output" class="bg-white border border-gray-200 rounded-xl min-h-48 p-4 text-gray-700 whitespace-pre-wrap">
+                                        <!-- Output SWOT akan muncul di sini -->
+                                        <p class="text-gray-400 font-medium text-center">Hasil Analisis Pasar & SWOT akan muncul di sini setelah Anda mengklik tombol "✨ Analisis Pasar & SWOT".</p>
+                                    </div>
+                                    <div id="bmc-preview-output" class="bg-zinc-50 border border-gray-200 rounded-xl h-96 lg:h-[450px] flex items-center justify-center p-8">
+                                        <div class="w-full max-w-md grid grid-cols-3 gap-2">
+                                            <!-- Placeholder grid BMC -->
+                                            <div class="aspect-square bg-white border border-gray-300 rounded-lg p-2 text-center text-xs text-gray-400 flex items-center justify-center font-semibold">Key Partners</div>
+                                            <div class="aspect-square bg-white border border-gray-300 rounded-lg p-2 text-center text-xs text-gray-400 flex items-center justify-center font-semibold">Key Activities</div>
+                                            <div class="aspect-square bg-white border border-gray-300 rounded-lg p-2 text-center text-xs text-gray-400 flex items-center justify-center font-semibold">Value Prop</div>
+                                            <div class="aspect-square bg-white border border-gray-300 rounded-lg p-2 text-center text-xs text-gray-400 flex items-center justify-center font-semibold">Customer Rel.</div>
+                                            <div class="aspect-square bg-white border border-gray-300 rounded-lg p-2 text-center text-xs text-gray-400 flex items-center justify-center font-semibold">Customer Seg.</div>
+                                            <div class="aspect-square bg-white border border-gray-300 rounded-lg p-2 text-center text-xs text-gray-400 flex items-center justify-center font-semibold">Key Resources</div>
+                                            <div class="aspect-square bg-white border border-gray-300 rounded-lg p-2 text-center text-xs text-gray-400 flex items-center justify-center font-semibold">Channels</div>
+                                            <div class="col-span-3 bg-white border border-gray-300 rounded-lg p-2 text-center text-xs text-gray-400 h-16 flex items-center justify-center font-semibold">Cost Structure</div>
+                                            <div class="col-span-3 bg-white border border-gray-300 rounded-lg p-2 text-center text-xs text-gray-400 h-16 flex items-center justify-center font-semibold">Revenue Streams</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+    </div>
+
+    <!-- Floating Chat Widget (TanyaKelarin BARU) -->
+    <div id="floating-chat-container" class="fixed bottom-4 right-4 z-[100] w-full max-w-sm sm:max-w-md bg-white border border-gray-200 rounded-xl shadow-2xl transition-all duration-300 h-3/4 sm:h-[600px] flex flex-col invisible opacity-0 translate-y-full">
+        <!-- Chat Header -->
+        <div class="bg-black text-white p-4 rounded-t-xl flex justify-between items-center">
+            <h3 class="text-lg font-semibold">TanyaKelarin - Asisten AI</h3>
+            <button id="close-chat-button" class="text-white hover:text-gray-300">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <!-- Chat Window -->
+        <div id="chat-window-floating" class="flex-grow p-4 space-y-4 overflow-y-auto flex flex-col">
+            <!-- Initial Bot Message -->
+            <div class="chat-bubble bot">
+                Halo! Saya TanyaKelarin, asisten AI Anda. Ada yang bisa saya bantu? Anda bisa tanya tentang produk Kelarin, harga, atau pertanyaan umum lainnya.
+            </div>
+            <!-- Pesan loading -->
+            <div id="loading-bubble-floating" class="chat-bubble loading hidden">
+                <div class="flex items-center gap-2">
+                    <span class="loading-dot"></span>
+                    <span class="loading-dot"></span>
+                    <span class="loading-dot"></span>
+                </div>
+            </div>
+        </div>
+        <!-- Chat Input -->
+        <div class="p-4 border-t border-gray-200 flex gap-2">
+            <input type="text" id="chat-input-floating" placeholder="Ketik pertanyaan Anda..." class="w-full text-base p-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-black outline-none">
+            <button id="send-button-floating" class="flex-shrink-0 px-4 py-3 text-base font-semibold rounded-lg bg-black text-white hover:bg-gray-800 transition-all duration-200">
+                Kirim
+            </button>
+        </div>
+    </div>
+    
+    <!-- Script untuk Mobile Menu dan Navigasi serta Gemini API -->
+    <script>
+        // --- KONFIGURASI DAN UTILITAS API ---
+        const API_MODEL = "gemini-2.5-flash-preview-09-2025";
+        const API_KEY = ""; 
+        const CHAT_SYSTEM_PROMPT = "Anda adalah 'TanyaKelarin', asisten AI chatbot resmi untuk Kelarin.id. Misi Anda adalah menjawab semua pertanyaan pengguna dengan ramah, profesional, sangat membantu, dan ringkas. Anda HARUS memiliki pengetahuan mendalam tentang produk Kelarin (KelarinResume, KelarinArtikel, KelarinBMC), harga (Rp9.000 sekali pakai, paket Lite Rp37.000/bulan, Pro Rp99.000/3 bulan, Pro Rp190.000/6 bulan), dan cara kerja (Pilih fitur, upload bahan, AI proses, preview gratis, bayar, file dikirim ke email). Jawab pertanyaan umum, dan jika ditanya tentang Kelarin, berikan jawaban yang mendetail. Selalu jaga kepribadian yang pintar dan suportif.";
+
+        let chatHistory = []; 
+
+        /**
+         * Utility: Exponential Backoff for API calls.
+         */
+        async function exponentialBackoff(apiCallFunction, maxRetries = 5) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await apiCallFunction();
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        console.error(`API Error: ${response.statusText}`, errorData);
+                        if (response.status < 500) {
+                            throw new Error(`API Error: ${response.statusText}. ${errorData?.error?.message || ''}`);
+                        }
+                    } else {
+                        return await response.json();
+                    }
+                } catch (error) {
+                    console.warn(`Attempt ${i + 1} failed. Retrying in ${delay}ms...`, error);
+                    if (i === maxRetries - 1) {
+                        throw new Error(`Gagal memuat setelah ${maxRetries} percobaan: ${error.message}`);
+                    }
+                }
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2;
+            }
+        }
+
+        /**
+         * Reusable function to call Gemini API for one-shot requests (tools) or chat.
+         */
+        async function callGemini(contents, systemInstruction, useSearch = false) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${API_MODEL}:generateContent?key=${API_KEY}`;
+            
+            const payload = {
+                contents: contents,
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+            };
+
+            if (useSearch) {
+                payload.tools = [{ "google_search": {} }];
+            }
+
+            try {
+                const apiCallFunction = () => fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await exponentialBackoff(apiCallFunction);
+                const candidate = result.candidates?.[0];
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    return candidate.content.parts[0].text;
+                } else {
+                    console.error("No valid response from API:", result);
+                    return "Maaf, AI gagal memproses permintaan ini. Silakan coba lagi dengan input yang lebih jelas.";
+                }
+
+            } catch (error) {
+                console.error("Error calling Gemini API:", error);
+                return `Maaf, terjadi masalah koneksi atau error. ${error.message}`;
+            }
+        }
+
+
+        // --- CHATBOT FLOATING LOGIC (TANYAKELARIN) ---
+
+        // 1. Definisikan Elemen UI Chatbot
+        const floatingChatContainer = document.getElementById('floating-chat-container');
+        const toggleChatButtonDesktop = document.getElementById('toggle-floating-chat');
+        const toggleChatButtonMobile = document.getElementById('toggle-floating-chat-mobile');
+        const closeChatButton = document.getElementById('close-chat-button');
+        const sendButton = document.getElementById('send-button-floating');
+        const chatInput = document.getElementById('chat-input-floating');
+        const chatWindow = document.getElementById('chat-window-floating');
+        const loadingBubble = document.getElementById('loading-bubble-floating');
+
+        let isChatOpen = false;
+
+        function toggleFloatingChat() {
+            isChatOpen = !isChatOpen;
+            if (isChatOpen) {
+                // Sembunyikan menu mobile jika chat dibuka
+                mobileMenu.classList.add('hidden');
+                iconOpen.classList.remove('hidden');
+                iconClose.classList.add('hidden');
+
+                // Tampilkan chat
+                floatingChatContainer.classList.add('visible');
+                floatingChatContainer.classList.remove('invisible');
+                
+                // Beri fokus ke input
+                setTimeout(() => {
+                    chatInput.focus();
+                    chatWindow.scrollTop = chatWindow.scrollHeight;
+                }, 300);
+            } else {
+                // Sembunyikan chat
+                floatingChatContainer.classList.add('invisible');
+                floatingChatContainer.classList.remove('visible');
+            }
+        }
+        
+        // Pasang Event Listeners untuk toggle
+        toggleChatButtonDesktop.addEventListener('click', toggleFloatingChat);
+        toggleChatButtonMobile.addEventListener('click', toggleFloatingChat);
+        closeChatButton.addEventListener('click', toggleFloatingChat);
+
+        // Fungsi untuk Menampilkan Pesan di UI Chat
+        function displayUserMessage(message) {
+            chatWindow.innerHTML += `<div class="chat-bubble user">${message}</div>`;
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        function displayBotMessage(message) {
+            chatWindow.innerHTML += `<div class="chat-bubble bot">${message}</div>`;
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+        
+        function showChatLoading(show = true) {
+            loadingBubble.classList.toggle('hidden', !show);
+            if(show) {
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            }
+            chatInput.disabled = show;
+            sendButton.disabled = show;
+        }
+
+        // Fungsi Handler Utama Chat
+        async function handleSendChat() {
+            const userMessage = chatInput.value.trim();
+            if (!userMessage) return;
+
+            displayUserMessage(userMessage);
+            chatInput.value = ""; 
+
+            showChatLoading(true);
+            
+            // Siapkan contents untuk chat (menggunakan history)
+            chatHistory.push({ role: "user", parts: [{ text: userMessage }] });
+
+            const contents = chatHistory;
+            const botResponse = await callGemini(contents, CHAT_SYSTEM_PROMPT, false);
+
+            showChatLoading(false);
+
+            if (botResponse.startsWith("Maaf,")) {
+                // Remove the last user message from history if the API failed dramatically
+                chatHistory.pop(); 
+            } else {
+                // Add the successful model response to history
+                chatHistory.push({ role: "model", parts: [{ text: botResponse }] });
+            }
+
+            displayBotMessage(botResponse);
+            chatInput.focus();
+        }
+
+        // Pasang Event Listeners Chat
+        sendButton.addEventListener('click', handleSendChat);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleSendChat();
+            }
+        });
+
+
+        // --- TOOL SPECIFIC LOGIC ---
+        
+        // Fungsi untuk Menampilkan Loading Tool
+        function showToolLoading(outputElement, show = true, message = "AI sedang bekerja...") {
+            const loadingHtml = `<div class="tool-loading"><div class="flex items-center gap-2"><span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span><span class="ml-4">${message}</span></div></div>`;
+            if (show) {
+                outputElement.innerHTML = loadingHtml;
+            } else if (outputElement.innerHTML.includes("tool-loading")) {
+                outputElement.innerHTML = '';
+            }
+            // Disable buttons during loading
+            document.querySelectorAll('#tool-view button').forEach(btn => {
+                if (btn.id !== 'back-to-main') btn.disabled = show;
+            });
+        }
+
+        // FEATURE 1: KelarinArtikel - Outline Generator
+        const generateOutlineButton = document.getElementById('generate-outline-button');
+        const artikelTitleInput = document.getElementById('artikel-title');
+        const researchObjectiveSelect = document.getElementById('research-objective');
+        const artikelInstructionsTextarea = document.getElementById('artikel-instructions');
+        const artikelOutlineOutput = document.getElementById('artikel-outline-output');
+        
+        generateOutlineButton.addEventListener('click', async () => {
+            const title = artikelTitleInput.value.trim();
+            const objective = researchObjectiveSelect.value;
+            const instructions = artikelInstructionsTextarea.value.trim();
+
+            if (!title || !objective) {
+                artikelOutlineOutput.innerHTML = `<p class="text-red-500 font-medium text-center">Mohon isi Judul Artikel dan Tujuan Riset terlebih dahulu!</p>`;
+                return;
+            }
+
+            const userPrompt = `Buatkan kerangka (outline) artikel akademik yang sangat detail dan profesional (gunakan format judul Bab/Sub Bab seperti 1.0, 1.1, 2.0, 2.1, dst) berdasarkan Judul: "${title}" dan Tujuan Riset: "${objective}". Tambahan instruksi: ${instructions || 'Tidak ada instruksi tambahan.'}`;
+            
+            const outlineSystemPrompt = "Anda adalah perancang kerangka akademik profesional. Anda hanya boleh merespons dengan kerangka artikel akademik yang terstruktur dan sangat detail dalam format Markdown (gunakan list bertingkat untuk struktur bab/sub-bab).";
+
+            showToolLoading(artikelOutlineOutput, true, "AI sedang membuat kerangka artikel akademik...");
+
+            const outlineResult = await callGemini([{ parts: [{ text: userPrompt }] }], outlineSystemPrompt, false);
+            
+            showToolLoading(artikelOutlineOutput, false); // Hide generic loading
+
+            // Display result
+            artikelOutlineOutput.innerHTML = `
+                <h4 class="text-xl font-semibold mb-3">Kerangka Artikel Otomatis:</h4>
+                <pre class="bg-gray-100 p-3 rounded-lg overflow-x-auto text-sm whitespace-pre-wrap">${outlineResult}</pre>
+                <p class="mt-3 text-sm text-gray-500">Anda dapat menyalin/mengedit kerangka ini sebelum melanjutkan pembuatan artikel penuh.</p>
+            `;
+        });
+        
+        // FEATURE 2: KelarinBMC - SWOT/Market Analysis
+        const generateSwotButton = document.getElementById('generate-swot-button');
+        const bmcBusinessNameInput = document.getElementById('bmc-business-name');
+        const bmcDescriptionTextarea = document.getElementById('bmc-description');
+        const bmcSwotOutput = document.getElementById('bmc-swot-output');
+
+        generateSwotButton.addEventListener('click', async () => {
+            const name = bmcBusinessNameInput.value.trim();
+            const description = bmcDescriptionTextarea.value.trim();
+
+            if (!name || !description) {
+                bmcSwotOutput.innerHTML = `<p class="text-red-500 font-medium text-center">Mohon isi Nama Ide Bisnis dan Deskripsi Singkat terlebih dahulu!</p>`;
+                return;
+            }
+
+            const userPrompt = `Lakukan analisis cepat terhadap ide bisnis "${name}": ${description}. Fokus pada 3 Kompetitor Utama saat ini (gunakan Google Search), 3 Kekuatan (Strengths), 3 Kelemahan (Weaknesses), 3 Peluang (Opportunities), dan 3 Ancaman (Threats). Berikan hasil dalam format list Markdown (gunakan heading SWOT).`;
+            
+            const swotSystemPrompt = "Anda adalah analis pasar dan bisnis profesional yang menggunakan data real-time. Berikan hasil analisis SWOT dan kompetitor singkat, terstruktur, dan akurat.";
+
+            showToolLoading(bmcSwotOutput, true, "AI sedang melakukan analisis pasar dan SWOT menggunakan data terbaru...");
+
+            // Use search grounding for market analysis
+            const swotResult = await callGemini([{ parts: [{ text: userPrompt }] }], swotSystemPrompt, true); 
+            
+            showToolLoading(bmcSwotOutput, false); // Hide generic loading
+
+            // Display result
+            bmcSwotOutput.innerHTML = `
+                <h4 class="text-xl font-semibold mb-3">Hasil Analisis Pasar & SWOT:</h4>
+                <pre class="bg-gray-100 p-3 rounded-lg overflow-x-auto text-sm whitespace-pre-wrap">${swotResult}</pre>
+                <p class="mt-3 text-sm text-gray-500">Gunakan hasil ini sebagai referensi untuk mengisi bagian Business Model Canvas.</p>
+            `;
+        });
+
+
+        // --- MOBILE MENU LOGIC ---
+        const menuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const iconOpen = document.getElementById('icon-open');
+        const iconClose = document.getElementById('icon-close');
+
+        menuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            iconOpen.classList.toggle('hidden');
+            iconClose.classList.toggle('hidden');
+        });
+        
+        document.querySelectorAll('#mobile-menu a, #mobile-menu button').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                iconOpen.classList.remove('hidden');
+                iconClose.classList.add('hidden');
+            });
+        });
+
+        // --- TOOL NAVIGATION LOGIC (FOR RESUME, ARTIKEL, BMC) ---
+        const mainContent = document.getElementById('main-content');
+        const toolView = document.getElementById('tool-view');
+        const toolTriggers = document.querySelectorAll('.tool-trigger');
+        const toolPanels = document.querySelectorAll('.tool-panel');
+        const backButton = document.getElementById('back-to-main');
+        const logoButton = document.getElementById('logo-home-button');
+
+        const showTool = (targetId) => {
+            if (!targetId) return;
+            mainContent.classList.add('hidden');
+            toolView.classList.remove('hidden');
+            toolPanels.forEach(panel => { panel.classList.add('hidden'); });
+            const targetPanel = document.getElementById(targetId);
+            if (targetPanel) { targetPanel.classList.remove('hidden'); }
+            window.scrollTo(0, 0);
+        };
+
+        const showMain = () => {
+            mainContent.classList.remove('hidden');
+            toolView.classList.add('hidden');
+            toolPanels.forEach(panel => { panel.classList.add('hidden'); });
+            window.scrollTo(0, 0);
+        };
+
+        toolTriggers.forEach(button => {
+            button.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = button.dataset.target;
+                showTool(targetId);
+            });
+        });
+
+        backButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            showMain();
+        });
+
+        logoButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            showMain();
+        });
+    </script>
+
+</body>
+</html>
+
+
